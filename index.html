@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Velociraptor — The Swift Robber</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,200;0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #faf6f0;
+    --bg-deep: #2c2420;
+    --accent: #b5442e;
+    --accent-light: #d4733a;
+    --text: #3a322e;
+    --text-light: #6b5f57;
+    --cream: #f0eadd;
+    --card-bg: #ffffffcc;
+    --card-border: #e0d8cc;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* --- HERO --- */
+  .hero {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    position: relative;
+    overflow: hidden;
+    background: var(--bg-deep);
+  }
+
+  .hero-svg {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    opacity: 0.12;
+    pointer-events: none;
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    padding: 4rem 2rem 6rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--accent-light);
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+
+  .hero h1 {
+    font-family: 'Newsreader', serif;
+    font-size: clamp(3.5rem, 10vw, 8rem);
+    font-weight: 200;
+    color: #fff;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: #b0a89e;
+    max-width: 55ch;
+    line-height: 1.6;
+  }
+
+  .scroll-cue {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    color: #888;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    animation: bob 2s ease-in-out infinite;
+  }
+
+  @keyframes bob {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(6px); }
+  }
+
+  /* --- NAV TABS --- */
+  .nav-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: #fff8;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--card-border);
+    padding: 0 2rem;
+    display: flex;
+    gap: 2rem;
+    overflow-x: auto;
+  }
+
+  .nav-bar a {
+    display: inline-block;
+    padding: 1rem 0;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-light);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+
+  .nav-bar a:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* --- SECTIONS --- */
+  section {
+    padding: 5rem 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+  }
+
+  section h2 {
+    font-family: 'Newsreader', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    margin-bottom: 2rem;
+    color: var(--bg-deep);
+  }
+
+  /* --- OVERVIEW GRID --- */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+  }
+
+  .overview-text {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--text);
+    max-width: 60ch;
+  }
+
+  .overview-text p + p { margin-top: 1.2rem; }
+
+  .fact-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .fact-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .fact-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(44, 36, 32, 0.08);
+  }
+
+  .fact-card .label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-light);
+    margin-bottom: 0.4rem;
+    font-weight: 600;
+  }
+
+  .fact-card .value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--bg-deep);
+  }
+
+  .fact-card .unit {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    font-weight: 400;
+  }
+
+  /* --- SPREAD LAYOUT --- */
+  .spread {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .spread.reverse .spread-visual { order: 2; }
+  .spread.reverse .spread-text { order: 1; }
+
+  .spread-text {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: var(--text);
+  }
+
+  .spread-text p + p { margin-top: 1.2rem; }
+
+  .spread-visual {
+    background: var(--cream);
+    border-radius: 16px;
+    padding: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 350px;
+  }
+
+  .spread-visual svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* --- TIMELINE --- */
+  .timeline {
+    position: relative;
+    padding-left: 3rem;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--card-border);
+  }
+
+  .timeline-item {
+    position: relative;
+    margin-bottom: 2.5rem;
+    padding-left: 1rem;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -2.65rem;
+    top: 0.5rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+  }
+
+  .timeline-year {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 0.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timeline-desc {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  /* --- BEHAVIOR CARDS --- */
+  .behavior-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .behavior-card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 2rem;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .behavior-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(44, 36, 32, 0.08);
+  }
+
+  .behavior-card h3 {
+    font-family: 'Newsreader', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+    color: var(--bg-deep);
+  }
+
+  .behavior-card p {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--text-light);
+  }
+
+  /* --- MEDIA SECTION --- */
+  .media-section {
+    background: var(--bg-deep);
+    color: #fff;
+    padding: 5rem 2rem;
+  }
+
+  .media-section .section-label { color: var(--accent-light); }
+  .media-section h2 { color: #fff; }
+
+  .pop-culture {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .pop-culture-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .pop-culture-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 2rem;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pop-culture-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+  }
+
+  .pop-culture-card .title {
+    font-family: 'Newsreader', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #fff;
+  }
+
+  .pop-culture-card .year {
+    font-size: 0.85rem;
+    color: var(--accent-light);
+    margin-bottom: 0.75rem;
+    font-weight: 500;
+  }
+
+  .pop-culture-card p {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #b0a89e;
+  }
+
+  /* --- CLASSIFICATION TABLE --- */
+  .class-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  .class-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .class-table td:first-child {
+    font-weight: 600;
+    color: var(--bg-deep);
+    width: 200px;
+  }
+
+  .class-table td:last-child { color: var(--text); }
+
+  /* --- FOOTER --- */
+  footer {
+    background: var(--bg-deep);
+    color: #888;
+    text-align: center;
+    padding: 3rem 2rem;
+    font-size: 0.85rem;
+  }
+
+  footer a { color: var(--accent-light); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* --- RESPONSIVE --- */
+  @media (max-width: 768px) {
+    .overview-grid, .spread, .behavior-grid {
+      grid-template-columns: 1fr;
+    }
+    .spread.reverse .spread-visual { order: 0; }
+    .spread.reverse .spread-text { order: 0; }
+    .fact-cards { grid-template-columns: 1fr 1fr; }
+    section { padding: 3rem 1.5rem; }
+    .hero h1 { font-size: 3rem; }
+  }
+
+  /* --- SCROLL REVEAL --- */
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <svg class="hero-svg" viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <!-- Dinosaur silhouette outline -->
+    <g transform="translate(100, 50) scale(0.95)" fill="none" stroke="#d4733a" stroke-width="1.5" opacity="0.6">
+      <!-- Simplified velociraptor skeleton -->
+      <!-- Body -->
+      <ellipse cx="400" cy="300" rx="120" ry="50" />
+      <!-- Neck -->
+      <path d="M480 280 Q520 240 540 200 Q550 180 545 165" />
+      <!-- Head with jaw -->
+      <path d="M545 165 Q570 155 600 160 Q620 165 625 175 Q610 185 580 185 Q560 190 545 175" />
+      <!-- Eye -->
+      <circle cx="590" cy="170" r="4" fill="#d4733a" stroke="none" />
+      <!-- Teeth marks -->
+      <line x1="600" y1="178" x2="605" y2="185" />
+      <line x1="610" y1="176" x2="615" y2="183" />
+      <!-- Back legs -->
+      <path d="M350 340 Q340 400 330 440 Q325 460 310 470" />
+      <path d="M330 440 Q320 465 305 475" />
+      <line x1="310" y1="470" x2="300" y2="485" />
+      <line x1="310" y1="470" x2="315" y2="488" />
+      <line x1="310" y1="470" x2="325" y2="485" />
+      <!-- Claw on second toe -->
+      <path d="M315 488 Q305 495 300 490" stroke-width="2" />
+      <path d="M345 400 Q340 420 340 440 Q340 460 330 470" />
+      <path d="M340 440 Q335 465 320 475" />
+      <line x1="330" y1="470" x2="320" y2="485" />
+      <line x1="330" y1="470" x2="335" y2="488" />
+      <line x1="330" y1="470" x2="345" y2="485" />
+      <!-- Claw on second toe -->
+      <path d="M335 488 Q325 495 320 490" stroke-width="2" />
+      <!-- Front legs -->
+      <path d="M420 340 Q400 370 390 390" />
+      <path d="M390 390 Q385 400 390 405" />
+      <circle cx="390" cy="405" r="3" fill="#d4733a" stroke="none" />
+      <path d="M460 340 Q455 365 445 385" />
+      <path d="M445 385 Q440 395 445 400" />
+      <circle cx="445" cy="400" r="3" fill="#d4733a" stroke="none" />
+      <!-- Tail -->
+      <path d="M280 300 Q200 290 120 295 Q60 300 20 310 Q10 312 5 315" stroke-width="2" />
+      <!-- Feather hints on tail -->
+      <path d="M180 293 Q170 285 165 290" stroke-width="1" opacity="0.5" />
+      <path d="M140 296 Q128 288 122 293" stroke-width="1" opacity="0.5" />
+      <path d="M100 300 Q88 292 82 297" stroke-width="1" opacity="0.5" />
+      <!-- Ribs hint -->
+      <path d="M380 260 Q370 240 380 220" stroke-width="0.5" opacity="0.3" />
+      <path d="M400 255 Q390 235 400 215" stroke-width="0.5" opacity="0.3" />
+      <path d="M420 255 Q415 235 420 215" stroke-width="0.5" opacity="0.3" />
+      <path d="M440 265 Q440 245 445 230" stroke-width="0.5" opacity="0.3" />
+    </g>
+    <!-- Geometric terrain -->
+    <path d="M0 750 Q200 720 400 740 Q600 760 800 730 Q1000 700 1200 720 L1200 800 L0 800 Z" fill="#d4733a" opacity="0.04" />
+    <path d="M0 770 Q300 750 600 765 Q900 780 1200 755 L1200 800 L0 800 Z" fill="#d4733a" opacity="0.03" />
+  </svg>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Dromaeosauridae &#8226; Late Cretaceous</div>
+    <h1>Velociraptor</h1>
+    <p class="hero-sub">A small feathered predator from the Gobi Desert, 75 million years ago. The name means "swift thief" in Latin &#8212; and it earned every syllable.</p>
+  </div>
+  <div class="scroll-cue">Scroll to explore</div>
+</header>
+
+<!-- NAV -->
+<nav class="nav-bar">
+  <a href="#overview">Overview</a>
+  <a href="#anatomy">Anatomy</a>
+  <a href="#discovery">Discovery</a>
+  <a href="#behavior">Behavior</a>
+  <a href="#classification">Classification</a>
+  <a href="#popculture">In Popular Culture</a>
+</nav>
+
+<!-- OVERVIEW -->
+<section id="overview" class="reveal">
+  <div class="section-label">Introduction</div>
+  <h2>What Was Velociraptor?</h2>
+  <div class="overview-grid">
+    <div class="overview-text">
+      <p>Velociraptor was a genus of dromaeosaurid theropod dinosaur that lived in what is now Mongolia during the Late Cretaceous period, approximately 75 to 71 million years ago. The name derives from Latin: <em>velox</em> ("swift") and <em>raptor</em> ("robber").</p>
+      <p>The type species is <em>Velociraptor mongoliensis</em>, described by Henry Fairfield Osborn in 1924 from fossils discovered the previous year by Roy Chapman Andrews' American Museum of Natural History expedition in the Gobi Desert. A second species, <em>Velociraptor osmolskae</em>, was named in 2008 from skull material found in Inner Mongolia, China.</p>
+      <p>Despite its fearsome reputation thanks to popular media, Velociraptor was far smaller than commonly believed &#8212; roughly the size of a large turkey, not the towering apex predator popular culture suggests.</p>
+    </div>
+    <div class="fact-cards">
+      <div class="fact-card">
+        <div class="label">Length</div>
+        <div class="value">2 m <span class="unit">(6.6 ft)</span></div>
+      </div>
+      <div class="fact-card">
+        <div class="label">Weight</div>
+        <div class="value">15 kg <span class="unit">(33 lbs)</span></div>
+      </div>
+      <div class="fact-card">
+        <div class="label">Hip Height</div>
+        <div class="value">0.5 m <span class="unit">(1.6 ft)</span></div>
+      </div>
+      <div class="fact-card">
+        <div class="label">Time Period</div>
+        <div class="value">75&#8209;71 Ma <span class="unit">Campanian</span></div>
+      </div>
+      <div class="fact-card">
+        <div class="label">Type Locality</div>
+        <div class="value">Gobi Desert</div>
+      </div>
+      <div class="fact-card">
+        <div class="label">Feathers</div>
+        <div class="value">Yes</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ANATOMY -->
+<section id="anatomy" class="reveal" style="background: var(--cream); margin: 0; max-width: 100%; padding: 5rem 2rem;">
+  <div style="max-width: 1400px; margin: 0 auto;">
+    <div class="section-label">Physical Characteristics</div>
+    <h2>Anatomy &amp; Structure</h2>
+    <div class="spread">
+      <div class="spread-text">
+        <p>Velociraptor possessed a long, stiff tail composed of around 36 vertebrae. The tail's bones had elongated processes on each vertebra that locked together, creating a rigid rod. This structural feature counterbalanced the animal's forward momentum and enabled rapid turning while running &#8212; a critical adaptation for an agile predator.</p>
+        <p>The most distinctive feature was the enlarged, sickle-shaped claw on the second toe of each foot, measuring approximately 3 cm (1.2 in). Early reconstructions depicted this claw held fully extended off the ground, but modern biomechanical studies suggest it was held retracted, folded back against the foot, and only extended when striking prey.</p>
+        <p>Velociraptor had a small head with a wide mouth full of serrated, curved teeth. The eyes were large and faced forward, suggesting good depth perception. Recent fossil evidence confirms the presence of quill knobs on the ulna (forearm bone), proving that Velociraptor had feathers &#8212; specifically, prominent wings similar to modern birds, though likely not capable of powered flight.</p>
+      </div>
+      <div class="spread-visual">
+        <svg viewBox="0 0 400 350" xmlns="http://www.w3.org/2000/svg">
+          <!-- Simplified velociraptor side profile illustration -->
+          <defs>
+            <linearGradient id="bodyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#d4733a;stop-opacity:0.9"/>
+              <stop offset="100%" style="stop-color:#b5442e;stop-opacity:0.7"/>
+            </linearGradient>
+          </defs>
+          <!-- Ground line -->
+          <line x1="30" y1="300" x2="370" y2="300" stroke="#b5442e" stroke-width="0.5" opacity="0.3"/>
+          <!-- Body -->
+          <path d="M120 200 Q140 160 200 155 Q260 150 290 170 Q320 190 300 220 Q280 245 240 240 Q200 235 170 225 Q140 215 120 200 Z" fill="url(#bodyGrad)" stroke="#8b3a25" stroke-width="1"/>
+          <!-- Neck -->
+          <path d="M290 170 Q310 140 320 120 Q325 110 330 105" fill="none" stroke="#b5442e" stroke-width="2.5"/>
+          <!-- Head -->
+          <path d="M330 105 Q340 95 360 98 Q380 100 390 108 Q395 115 385 118 Q370 122 355 118 Q340 114 330 105 Z" fill="#b5442e" stroke="#8b3a25" stroke-width="1"/>
+          <!-- Eye -->
+          <circle cx="370" cy="108" r="5" fill="#2c2420"/>
+          <circle cx="371" cy="107" r="2" fill="#fff" opacity="0.8"/>
+          <!-- Teeth line -->
+          <path d="M370 118 L372 122 M375 117 L377 121 M380 116 L382 120" stroke="#f0eadd" stroke-width="0.8"/>
+          <!-- Jaw -->
+          <path d="M330 105 Q340 112 355 115 Q365 117 370 118" fill="none" stroke="#8b3a25" stroke-width="1"/>
+          <!-- Tail -->
+          <path d="M120 200 Q80 190 40 192 Q15 195 5 200" fill="none" stroke="#b5442e" stroke-width="3" stroke-linecap="round"/>
+          <!-- Feather quills on tail -->
+          <path d="M80 193 L72 185 M60 194 L52 186 M40 195 L32 187 M25 197 L17 189" stroke="#d4733a" stroke-width="0.6" opacity="0.5"/>
+          <!-- Legs -->
+          <path d="M190 240 Q185 260 180 280 Q178 290 175 298" fill="none" stroke="#b5442e" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="175" y1="298" x2="170" y2="305" stroke="#b5442e" stroke-width="2" stroke-linecap="round"/>
+          <line x1="175" y1="298" x2="173" y2="306" stroke="#b5442e" stroke-width="2" stroke-linecap="round"/>
+          <line x1="175" y1="298" x2="180" y2="305" stroke="#b5442e" stroke-width="2" stroke-linecap="round"/>
+          <!-- Sickle claw -->
+          <path d="M175 298 Q168 305 165 300" fill="none" stroke="#2c2420" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M220 238 Q218 260 215 278 Q214 288 212 296" fill="none" stroke="#b5442e" stroke-width="2.5" stroke-linecap="round"/>
+          <line x1="212" y1="296" x2="208" y2="303" stroke="#b5442e" stroke-width="2" stroke-linecap="round"/>
+          <line x1="212" y1="296" x2="210" y2="304" stroke="#b5442e" stroke-width="2" stroke-linecap="round"/>
+          <line x1="212" y1="296" x2="216" y2="303" stroke="#b5442e" stroke-width="2" stroke-linecap="round"/>
+          <!-- Arms -->
+          <path d="M250 210 Q240 225 230 240 Q225 248 228 252" fill="none" stroke="#d4733a" stroke-width="2"/>
+          <circle cx="228" cy="252" r="3" fill="#b5442e"/>
+          <path d="M270 205 Q265 220 258 235 Q255 242 258 246" fill="none" stroke="#d4733a" stroke-width="2"/>
+          <circle cx="258" cy="246" r="3" fill="#b5442e"/>
+          <!-- Wing feathers (arm) -->
+          <path d="M250 210 Q235 200 220 205" fill="none" stroke="#d4733a" stroke-width="0.8" opacity="0.4"/>
+          <path d="M245 215 Q230 205 218 210" fill="none" stroke="#d4733a" stroke-width="0.8" opacity="0.4"/>
+          <path d="M240 220 Q225 210 215 215" fill="none" stroke="#d4733a" stroke-width="0.8" opacity="0.4"/>
+          <!-- Label -->
+          <text x="200" y="340" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" fill="#b5442e" letter-spacing="0.1em" font-weight="500">SIDE PROFILE — RESTORED</text>
+        </svg>
+      </div>
+    </div>
+    <div class="spread reverse" style="margin-top: 4rem;">
+      <div class="spread-text">
+        <p>The forelimbs of Velociraptor were relatively long and bore four-fingered hands. On each forearm, quill knobs &#8212; bumpy ridges where feathers attached &#8212; have been found on the ulna bones. These features indicate that Velociraptor possessed large, bird-like wings that were likely used for display, balance during turns, or brooding eggs, rather than for flight.</p>
+        <p>The skeleton was built for speed and agility rather than brute strength. The hollow bones reduced weight, the stiff tail allowed balance at high speed, and the enlarged toe claw was likely used to pin down prey rather than slice into it, as some earlier models suggested. The claws on the hands were short and curved, suited for grasping.</p>
+      </div>
+      <div class="spread-visual">
+        <svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg">
+          <!-- Skull cross-section / comparison diagram -->
+          <g transform="translate(40, 30)">
+            <!-- Skull outline -->
+            <path d="M50 80 Q50 30 120 20 Q180 10 220 25 Q260 40 270 80 Q275 120 260 140 Q240 160 200 165 Q150 170 100 160 Q60 150 45 120 Q35 95 50 80 Z" fill="none" stroke="#b5442e" stroke-width="1.5"/>
+            <!-- Eye socket -->
+            <ellipse cx="110" cy="55" rx="18" ry="14" fill="none" stroke="#b5442e" stroke-width="1"/>
+            <!-- Nostril -->
+            <ellipse cx="75" cy="40" rx="6" ry="8" fill="none" stroke="#b5442e" stroke-width="1"/>
+            <!-- Teeth row -->
+            <path d="M180 90 L183 100 M190 92 L193 102 M200 95 L203 105 M210 97 L213 107 M220 98 L223 108 M230 98 L233 108 M240 97 L243 107 M250 95 L253 105 M258 92 L261 102" stroke="#b5442e" stroke-width="0.8"/>
+            <!-- Label lines -->
+            <line x1="110" y1="55" x2="320" y2="30" stroke="#d4733a" stroke-width="0.5" stroke-dasharray="3,3"/>
+            <text x="325" y="34" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" fill="#b5442e">Eye socket</text>
+            <line x1="240" y1="95" x2="320" y2="70" stroke="#d4733a" stroke-width="0.5" stroke-dasharray="3,3"/>
+            <text x="325" y="74" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" fill="#b5442e">Serrated teeth</text>
+            <line x1="75" y1="40" x2="320" y2="100" stroke="#d4733a" stroke-width="0.5" stroke-dasharray="3,3"/>
+            <text x="325" y="104" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" fill="#b5442e">Narial opening</text>
+            <text x="150" y="240" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" fill="#b5442e" letter-spacing="0.1em" font-weight="500">SKULL DIAGRAM</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DISCOVERY TIMELINE -->
+<section id="discovery" class="reveal">
+  <div class="section-label">History</div>
+  <h2>Discovery &amp; Research</h2>
+  <div class="spread">
+    <div class="spread-text">
+      <p>Velociraptor holds the distinction of being one of the first dinosaurs ever formally described &#8212; the first species of dinosaur named, in fact. Its story spans a century of fieldwork in one of the harshest environments on Earth.</p>
+      <p>The first fragments were discovered in 1923 during the American Museum of Natural History's Central Asiatic Expeditions, led by the legendary adventurer Roy Chapman Andrews. The team was searching in the Flaming Cliffs (Bayan Zag) region of the Gobi Desert, now in southern Mongolia.</p>
+      <p>In 1971, a fossil was unearthed in an extraordinary pose: a Velociraptor locked in combat with a Protoceratops. Both animals had died in a struggle, preserved together in what has become one of the most iconic paleontological specimens ever found. Mongolia considers it a national treasure.</p>
+    </div>
+    <div class="spread-visual">
+      <svg viewBox="0 0 400 350" xmlns="http://www.w3.org/2000/svg">
+        <!-- Fighting dinosaurs fossil illustration -->
+        <g transform="translate(0, 10)">
+          <!-- Background shape (sandstone) -->
+          <rect x="20" y="20" width="360" height="310" rx="12" fill="#f0eadd" stroke="#e0d8cc" stroke-width="1"/>
+          <!-- Protoceratops outline (larger, left side) -->
+          <g transform="translate(30, 40)">
+            <path d="M60 180 Q60 100 120 80 Q160 70 200 80 Q240 90 250 120 Q260 150 240 180 Q220 210 180 210 Q140 210 100 200 Q70 195 60 180 Z" fill="none" stroke="#8b6914" stroke-width="1.5" opacity="0.5"/>
+            <!-- Frill -->
+            <path d="M60 180 Q30 150 25 120 Q20 90 40 75 Q60 60 80 80" fill="none" stroke="#8b6914" stroke-width="1" opacity="0.4"/>
+            <!-- Beak -->
+            <path d="M240 120 Q260 115 270 120 Q275 130 265 135 Q250 140 240 130" fill="none" stroke="#8b6914" stroke-width="1" opacity="0.5"/>
+            <!-- Label -->
+            <text x="150" y="240" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" fill="#8b6914" opacity="0.7" letter-spacing="0.08em">PROToceratops</text>
+          </g>
+          <!-- Velociraptor (right side, attacking) -->
+          <g transform="translate(0, 0)">
+            <path d="M200 60 Q210 30 240 25 Q260 22 275 30 Q290 38 285 55 Q280 70 265 75 Q250 78 235 72 Q220 65 200 60 Z" fill="none" stroke="#b5442e" stroke-width="1.5"/>
+            <path d="M285 55 Q310 50 320 58 Q325 65 315 70 Q300 75 285 70" fill="none" stroke="#b5442e" stroke-width="1"/>
+            <!-- Body -->
+            <path d="M200 60 Q190 80 185 100 Q180 130 185 160 Q190 190 210 200 Q230 210 250 200 Q270 190 275 160 Q280 130 275 100 Q270 80 260 70" fill="none" stroke="#b5442e" stroke-width="1.5"/>
+            <!-- Tail -->
+            <path d="M185 100 Q170 110 150 115 Q130 120 115 125" fill="none" stroke="#b5442e" stroke-width="2"/>
+            <!-- Legs -->
+            <path d="M210 200 Q200 220 195 240 Q192 250 190 260" fill="none" stroke="#b5442e" stroke-width="1.5"/>
+            <path d="M250 200 Q255 220 260 240 Q262 250 265 260" fill="none" stroke="#b5442e" stroke-width="1.5"/>
+            <!-- Sickle claw -->
+            <path d="M190 260 Q182 270 178 265" fill="none" stroke="#b5442e" stroke-width="2"/>
+            <!-- Eye -->
+            <circle cx="270" cy="40" r="3" fill="#b5442e"/>
+            <!-- Label -->
+            <text x="230" y="250" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" fill="#b5442e" font-weight="600" letter-spacing="0.08em">VELOCIRAPTOR</text>
+          </g>
+          <!-- Caption -->
+          <text x="200" y="335" text-anchor="middle" font-family="'Newsreader', serif" font-size="12" fill="#6b5f57" font-style="italic">Fighting dinosaurs fossil, Flaming Cliffs, Gobi</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="reveal">
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-year">1922–1923</div>
+      <div class="timeline-desc">Roy Chapman Andrews' AMNH expedition discovers the first Velociraptor fragments in the Gobi Desert's Flaming Cliffs region. Specimens are shipped back to New York.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">1924</div>
+      <div class="timeline-desc">Henry Fairfield Osborn formally names the species <em>Velociraptor mongoliensis</em>. He coined the name using Latin, interpreting the fossils as representing a "swift robber from Mongolia."</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">1924</div>
+      <div class="timeline-desc">Andrews' team discovers the first dinosaur eggs in the Gobi, mistakenly attributing them to Velociraptor. They were later proven to belong to Oviraptor.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">1971</div>
+      <div class="timeline-desc">The famous "Fighting Dinosaurs" fossil is found &#8212; a Velociraptor locked in combat with a Protoceratops. The specimen is preserved in a dramatic death struggle and is now considered Mongolia's national treasure.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">1993</div>
+      <div class="timeline-desc">Japanese paleontologist Phillip J. Currie proposes that Velociraptor was feathered, based on its close relationship to the larger, well-preserved <em>Velociraptor</em> relative <em>Deinonychus</em>, which bore clear feather impressions.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2007</div>
+      <div class="timeline-desc">Quill knobs are discovered on a Velociraptor ulna by Xu Xing and colleagues, providing direct physical evidence that Velociraptor possessed feathers and wings.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-year">2008</div>
+      <div class="timeline-desc">A second species, <em>Velociraptor osmolskae</em>, is described from skull material collected in Inner Mongolia, China, and named in honor of paleontologist Halszka Osm&#243;lka.</div>
+    </div>
+  </div>
+</section>
+
+<!-- BEHAVIOR -->
+<section id="behavior" class="reveal" style="background: var(--cream); margin: 0; max-width: 100%; padding: 5rem 2rem;">
+  <div style="max-width: 1400px; margin: 0 auto;">
+    <div class="section-label">Lifestyle</div>
+    <h2>Behavior &amp; Ecology</h2>
+    <div class="behavior-grid">
+      <div class="behavior-card">
+        <h3>Hunting Style</h3>
+        <p>Velociraptor likely hunted small prey &#8212; dinosaurs the size of a human, mammals, lizards, and insects. It probably used its sickle claw to pin down prey while its serrated teeth did the cutting. It was probably not a pack hunter; there is no evidence that Velociraptor hunted in groups.</p>
+      </div>
+      <div class="behavior-card">
+        <h3>Speed</h3>
+        <p>The name "swift robber" suggests speed, but Velociraptor probably moved at moderate walking pace, around 40 km/h (25 mph) at most. Its long legs and stiff tail were built for agility rather than top speed. It was fast enough to chase down small prey.</p>
+      </div>
+      <div class="behavior-card">
+        <h3>Senses</h3>
+        <p>Large eye sockets and the forward-facing placement of the eyes indicate good binocular vision. Velociraptor likely had excellent depth perception, useful for tracking and capturing live prey. Its inner ear suggests it could hear low-frequency sounds.</p>
+      </div>
+      <div class="behavior-card">
+        <h3>Feathers &amp; Thermoregulation</h3>
+        <p>Feathers on Velociraptor were likely used for insulation and display. The quill knobs on the forearm show that large remiges (flight feathers) were present. They may have been used for wing-assisted display or for brooding eggs on the nest, similar to modern birds like oviraptorids.</p>
+      </div>
+      <div class="behavior-card">
+        <h3>Habitat</h3>
+        <p>Velociraptor lived in an arid, semi-desert environment with seasonal rivers and scattered vegetation. The Gobi of the Late Cretaceous was far drier than today, with sand dinters, seasonal lakes, and sparse plant cover. There was no forest canopy.</p>
+      </div>
+      <div class="behavior-card">
+        <h3>Reproduction</h3>
+        <p>While no direct Velociraptor nest has been found, related dromaeosaurids like <em>Oviraptor</em> were found brooding nests in a bird-like fashion. It is probable that Velociraptor also sat on its eggs to incubate them, using its wings for balance and coverage.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CLASSIFICATION -->
+<section id="classification" class="reveal">
+  <div class="section-label">Taxonomy</div>
+  <h2>Classification</h2>
+  <table class="class-table">
+    <tr><td>Kingdom</td><td>Animalia</td></tr>
+    <tr><td>Phylum</td><td>Chordata</td></tr>
+    <tr><td>Class</td><td>Sauropsida</td></tr>
+    <tr><td>Clade</td><td>Dinosauria</td></tr>
+    <tr><td>Clade</td><td>Saurischia</td></tr>
+    <tr><td>Clade</td><td>Theropoda</td></tr>
+    <tr><td>Clade</td><td>Coelurosauria</td></tr>
+    <tr><td>Clade</td><td>Dromaeosauridae</td></tr>
+    <tr><td>Subfamily</td><td>Velociraptorinae</td></tr>
+    <tr><td>Genus</td><td><em>Velociraptor</em> Osborn, 1924</td></tr>
+    <tr><td>Type species</td><td><em>V. mongoliensis</em> Osborn, 1924</td></tr>
+    <tr><td>Second species</td><td><em>V. osmolskae</em> Brusatte et al., 2008</td></tr>
+  </table>
+  <p style="margin-top: 2rem; font-size: 0.95rem; color: var(--text-light); max-width: 65ch; line-height: 1.7;">
+    Velociraptor is a member of the Dromaeosauridae family, a group of carnivorous dinosaurs that includes <em>Deinonychus</em>, <em>Dromaeosaurus</em>, and <em>Microraptor</em>. Close relatives often confused with Velociraptor include <em>Deinonychus antirrhopus</em> (which was roughly twice the size) and the larger <em>Sushilurus</em> relatives from the same ecosystem.
+  </p>
+</section>
+
+<!-- POP CULTURE -->
+<section id="popculture" class="media-section">
+  <div class="pop-culture">
+    <div class="section-label">In Culture</div>
+    <h2>Velociraptor in Popular Culture</h2>
+    <div class="pop-culture-grid">
+      <div class="pop-culture-card">
+        <div class="title">Jurassic Park</div>
+        <div class="year">1993 film, directed by Steven Spielberg</div>
+        <p>Michael Crichton's novel and the film adaptation made Velociraptor one of the most iconic dinosaurs in popular culture. The movie's Velociraptors were roughly based on <em>Deinonychus</em>, which was about twice as large. The film's iconic scenes &#8212; the raptor in the kitchen, the office chase &#8212; cemented the "raptor" as a cultural archetype.</p>
+      </div>
+      <div class="pop-culture-card">
+        <div class="title">Jurassic Park III</div>
+        <div class="year">2001 film</div>
+        <p>A pack of Velociraptors plays a central role in this installment. The film depicts them as highly intelligent, cooperative hunters &#8212; an exaggeration. While dromaeosaurids were likely intelligent for dinosaurs, there is no evidence they hunted in coordinated packs like the film portrays.</p>
+      </div>
+      <div class="pop-culture-card">
+        <div class="title">Paleontological Correction</div>
+        <div class="year">2010s onwards</div>
+        <p>As the science of feathered dinosaurs became mainstream, the scientific community and public discourse have worked to correct the popular image of Velociraptor. Modern reconstructions show a small, feathered animal closer in size to a turkey, not the towering predator the films portrayed.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Velociraptor information page &#8212; built from peer-reviewed paleontological sources.</p>
+  <p style="margin-top: 0.5rem;">Source: Wikipedia, Britannica, Dinosaur.org, and peer-reviewed publications.</p>
+</footer>
+
+<script>
+// Scroll reveal
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
